@@ -13,8 +13,9 @@ class PatientEvaluationTests(unittest.TestCase):
             [0, 1, 0, 1, 0],
         )
 
-        self.assertEqual(patients.ids, ("a", "b"))
-        np.testing.assert_array_equal(patients.features, [[3.0], [10.0]])
+        self.assertEqual(list(patients), ["a", "b"])
+        np.testing.assert_array_equal(patients["a"][1], [3.0])
+        np.testing.assert_array_equal(patients["b"][1], [10.0])
 
     def test_inconsistent_labels_for_one_patient_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "inconsistent labels"):
@@ -28,10 +29,10 @@ class PatientEvaluationTests(unittest.TestCase):
             [0, 0, 0, 0, 1, 0, 1],
         )
 
-        result = evaluate_holdout(patients, {"d", "e"})
+        predictions, score = evaluate_holdout(patients, {"d", "e"})
 
-        self.assertEqual(result.patient_ids, ("d", "e"))
-        np.testing.assert_array_equal(result.predictions, [0, 1])
+        self.assertEqual(predictions, {"d": 0, "e": 1})
+        self.assertEqual(score, 1.0)
 
     def test_unknown_patient_in_holdout_is_rejected(self):
         patients = summarize_patients([[1.0]], ["a"], [0])
@@ -47,7 +48,9 @@ class PatientEvaluationTests(unittest.TestCase):
             records, [[1, 1, 1]] * 5, ["a", "b", "c", "d", "a"], [0, 1, 0, 1, 0], {"c", "d"},
         )
 
-        self.assertEqual(result["Start token"].patient_ids, ("c", "d"))
-        self.assertEqual(result["Mean of residue vectors"].patient_ids, ("c", "d"))
-        self.assertEqual(result["Start token"].balanced_accuracy, 0.5)
-        self.assertEqual(result["Mean of residue vectors"].balanced_accuracy, 1.0)
+        start_predictions, start_score = result["Start token"]
+        mean_predictions, mean_score = result["Mean of residue vectors"]
+        self.assertEqual(set(start_predictions), {"c", "d"})
+        self.assertEqual(set(mean_predictions), {"c", "d"})
+        self.assertEqual(start_score, 0.5)
+        self.assertEqual(mean_score, 1.0)

@@ -14,19 +14,19 @@ class EmbeddingRepresentationTests(unittest.TestCase):
         ], dtype=float)
         mask = [[1, 1, 1, 1, 0], [1, 1, 1, 1, 1]]
 
-        result = extract_representations(states, mask)
+        start, means, residues = extract_representations(states, mask)
 
-        np.testing.assert_array_equal(result.summary, [[9, 9], [8, 8]])
-        np.testing.assert_array_equal(result.residue_mean, [[2, 3], [7, 8]])
-        np.testing.assert_array_equal(result.residues[0], [[1, 2], [3, 4]])
-        np.testing.assert_array_equal(result.residues[1], [[5, 6], [7, 8], [9, 10]])
+        np.testing.assert_array_equal(start, [[9, 9], [8, 8]])
+        np.testing.assert_array_equal(means, [[2, 3], [7, 8]])
+        np.testing.assert_array_equal(residues[0], [[1, 2], [3, 4]])
+        np.testing.assert_array_equal(residues[1], [[5, 6], [7, 8], [9, 10]])
 
     def test_one_residue_is_pooled_without_padding(self):
         states = np.array([[[0.0], [2.5], [90.0], [100.0]]])
 
-        result = extract_representations(states, [[1, 1, 1, 0]])
+        _, means, _ = extract_representations(states, [[1, 1, 1, 0]])
 
-        np.testing.assert_array_equal(result.residue_mean, [[2.5]])
+        np.testing.assert_array_equal(means, [[2.5]])
 
     def test_rejects_a_mask_with_a_gap(self):
         with self.assertRaisesRegex(ValueError, "right-padded"):
